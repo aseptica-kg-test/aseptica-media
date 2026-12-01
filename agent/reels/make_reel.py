@@ -27,7 +27,9 @@ R=pack["rules"]
 statef=os.path.join(ROOT,"reels","state.json")
 state=json.load(open(statef)) if os.path.exists(statef) else {"counter":0,"history":[]}
 n=state["counter"]; isP=(n%2==0); k=n//2
-if not REQ.get("topic"):   # по расписанию: вт и сб — инфографика о препарате, чт — мультик-совет (решение владельца 23.11.2026)
+if REQ.get("ttstest"):   # только аудио-образцы озвучки
+    import atexit
+if not REQ.get("topic") and not REQ.get("ttstest"):   # по расписанию: вт и сб — инфографика о препарате, чт — мультик-совет (решение владельца 23.11.2026)
     now6=datetime.datetime.now(datetime.timezone.utc)+datetime.timedelta(hours=6); wd=now6.weekday()   # день сборки (Бишкек)
     if state.get("day")==now6.strftime("%Y-%m-%d"):   # утром несколько попыток: ролик на сегодня уже есть
         print("Ролик на сегодня уже собран — пропуск"); sys.exit(0)
