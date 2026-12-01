@@ -1,0 +1,16 @@
+A gemini-3.8-flash-tts plain OK
+B gemini-3.8-flash-tts inline OK
+C gemini-3.1-flash-tts-preview system ОШИБКА HTTP 400: {
+  "error": {
+    "code": 400,
+    "message": "Developer instruction is not enabled for this model",
+    "status": "INVALID_ARGUMENT"
+  }
+}
+D gemini-3.1-flash-tts-preview inline ОШИБКА HTTP 400: {
+  "error": {
+    "code": 400,
+    "message": "No matching speaker voice found for name: Nika and language: ru-RU",
+    "status": "INVALID_
+
+Керато́н — это глазные капли на основе гиалурона́та натрия, витамина бэ два и комплекса аминокисло́т. Компоненты увлажняют и питают поверхность глаза. Взрослым по одно́й-две ка́пли четы́ре ра́за в сутки. Хранить в защищенном от света месте при температуре до двадцати́ пяти́ гра́дусов.
