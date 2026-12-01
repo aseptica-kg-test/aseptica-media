@@ -130,6 +130,28 @@ def tts(text):
             return np.fromfile("/tmp/tts.raw",dtype="<i2").astype(np.float32)/32768, 48000
         except Exception as e: err.append("%s: %s"%(m,e))
     raise RuntimeError("Озвучка не удалась — "+" || ".join(err))
+DIRECT="Ты диктор. Читай присланный текст спокойно, тепло и дружелюбно, в умеренном темпе, чётко произнося названия. Читай только сам текст."
+def tts_variant(text,m,mode):
+    """mode: plain — без указаний; inline — указание перед текстом; system — systemInstruction"""
+    gc={"responseModalities":["AUDIO"],"seed":20261123,"temperature":0.6,
+        "speechConfig":{"languageCode":"ru-RU","voiceConfig":{"prebuiltVoiceConfig":{"voiceName":VOICE}}}}
+    t=say_fix(text)
+    if mode=="inline": t="Прочитай на чистом русском языке, без акцента, спокойным тёплым голосом диктора:\n"+t
+    body={"contents":[{"parts":[{"text":t}]}],"generationConfig":gc}
+    if mode=="system": body["systemInstruction"]={"parts":[{"text":DIRECT}]}
+    r=post(GAPI+m+":generateContent",body)
+    part=next(x for x in r["candidates"][0]["content"]["parts"] if "inlineData" in x)["inlineData"]
+    return part.get("mimeType",""), base64.b64decode(part["data"])
+def tts_test(text):
+    os.makedirs(os.path.join(ROOT,"reels","samples"),exist_ok=True); rep=[]
+    for name,m,mode in [("A","gemini-3.8-flash-tts","plain"),("B","gemini-3.8-flash-tts","inline"),("C","gemini-3.1-flash-tts-preview","system"),("D","gemini-3.1-flash-tts-preview","inline")]:
+        try:
+            mime,raw=tts_variant(text,m,mode); open("/tmp/t.bin","wb").write(raw)
+            src=["-f","s16le","-ar",(re.search(r"rate=(\d+)",mime) or [0,"24000"])[1],"-ac","1"] if ("pcm" in mime.lower() or "l16" in mime.lower()) else []
+            out=os.path.join(ROOT,"reels","samples","tts_%s.mp3"%name)
+            subprocess.run(["ffmpeg","-y","-loglevel","error"]+src+["-i","/tmp/t.bin","-b:a","96k",out],check=True); rep.append("%s %s %s OK"%(name,m,mode))
+        except Exception as e: rep.append("%s %s %s ОШИБКА %s"%(name,m,mode,str(e)[:150]))
+    print("\n".join(rep)); open(os.path.join(ROOT,"reels","samples","tts_report.txt"),"w").write("\n".join(rep)+"\n\n"+say_fix(text)+"\n")
 def music(sec,sr=48000):
     # своя спокойная фоновая музыка: мягкие аккорды C–Am–F–G
     t=np.arange(int(sec*sr))/sr; out=np.zeros_like(t)
@@ -205,6 +227,8 @@ def wrap(d,txt,f,mw):
     return L
 def ease(x): x=max(0,min(1,x)); return 1-(1-x)**3
 def main():
+    if REQ.get("ttstest"):   # только аудио-образцы озвучки для выбора владельцем
+        tts_test(json.load(open(os.path.join(ROOT,"reels","latest.json"),encoding="utf-8"))["voice_text"]); sys.exit(0)
     if REQ.get("reuse"):   # тот же текст, что в одобренном ролике (reuse=reels/samples/xxx.json)
         R=json.load(open(os.path.join(ROOT,REQ["reuse"]),encoding="utf-8")); o={"voice":R["voice_text"],"lines":R["lines"],"caption":R.get("caption_raw",R.get("caption","")),"scenes":[]}
     else: o=write_text()
