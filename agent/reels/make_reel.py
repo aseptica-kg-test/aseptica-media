@@ -108,36 +108,12 @@ def write_text():
 def say_fix(text):
     for a,b in (pack.get("tts_pronounce") or {}).items(): text=re.sub(a,b,text)
     return text
-def tts(text):
-    text=say_fix(text)
-    if MOCK:
-        sr=24000; t=np.arange(int(sr*14))/sr; return (np.sin(2*np.pi*220*t)*0.3*(np.sin(2*np.pi*3*t)>0)).astype(np.float32),sr
-    err=[]
-    for m in TTS_MODELS:
-        try:
-            gc={"responseModalities":["AUDIO"],"seed":20261123,"temperature":0.6,
-                "speechConfig":{"languageCode":"ru-RU","voiceConfig":{"prebuiltVoiceConfig":{"voiceName":VOICE}}}}
-            body={"systemInstruction":{"parts":[{"text":"Ты диктор. Читай присланный текст спокойно, тепло и дружелюбно, в умеренном темпе, чётко произнося названия. Читай только сам текст."}]},
-                  "contents":[{"parts":[{"text":text}]}],"generationConfig":gc}
-            try: r=post(GAPI+m+":generateContent",body)
-            except Exception as e1:   # если модель не принимает указания — читаем без них
-                print("TTS без указаний:",str(e1)[:200]); body.pop("systemInstruction"); r=post(GAPI+m+":generateContent",body)
-            part=next(x for x in r["candidates"][0]["content"]["parts"] if "inlineData" in x)["inlineData"]
-            mime=part.get("mimeType",""); raw=base64.b64decode(part["data"]); print("TTS", m, mime, len(raw))
-            if "pcm" in mime.lower() or "l16" in mime.lower():
-                mm=re.search(r"rate=(\d+)",mime); sr=int(mm.group(1)) if mm else 24000
-                return np.frombuffer(raw,dtype="<i2").astype(np.float32)/32768, sr
-            open("/tmp/tts.bin","wb").write(raw)   # wav/mp3/ogg → через ffmpeg
-            subprocess.run(["ffmpeg","-y","-loglevel","error","-i","/tmp/tts.bin","-ac","1","-ar","48000","-f","s16le","/tmp/tts.raw"],check=True)
-            return np.fromfile("/tmp/tts.raw",dtype="<i2").astype(np.float32)/32768, 48000
-        except Exception as e: err.append("%s: %s"%(m,e))
-    raise RuntimeError("Озвучка не удалась — "+" || ".join(err))
 DIRECT="Ты диктор. Читай присланный текст спокойно, тепло и дружелюбно, в умеренном темпе, чётко произнося названия. Читай только сам текст."
 def tts_variant(text,m,mode):
     """mode: plain — без указаний; inline — указание перед текстом; system — systemInstruction"""
     gc={"responseModalities":["AUDIO"],"seed":20261123,"temperature":0.6,
         "speechConfig":{"languageCode":"ru-RU","voiceConfig":{"prebuiltVoiceConfig":{"voiceName":VOICE}}}}
-    t=say_fix(text)
+    t=text
     if mode=="inline": t="Прочитай на чистом русском языке, без акцента, спокойным тёплым голосом диктора:\n"+t
     body={"contents":[{"parts":[{"text":t}]}],"generationConfig":gc}
     if mode=="system": body["systemInstruction"]={"parts":[{"text":DIRECT}]}
@@ -148,12 +124,47 @@ def tts_test(text):
     os.makedirs(os.path.join(ROOT,"reels","samples"),exist_ok=True); rep=[]
     for name,m,mode in [("A","gemini-3.8-flash-tts","plain"),("B","gemini-3.8-flash-tts","inline"),("C","gemini-3.1-flash-tts-preview","system"),("D","gemini-3.1-flash-tts-preview","inline")]:
         try:
-            mime,raw=tts_variant(text,m,mode); open("/tmp/t.bin","wb").write(raw)
+            mime,raw=tts_variant(say_fix(text),m,mode); open("/tmp/t.bin","wb").write(raw)
             src=["-f","s16le","-ar",(re.search(r"rate=(\d+)",mime) or [0,"24000"])[1],"-ac","1"] if ("pcm" in mime.lower() or "l16" in mime.lower()) else []
             out=os.path.join(ROOT,"reels","samples","tts_%s.mp3"%name)
             subprocess.run(["ffmpeg","-y","-loglevel","error"]+src+["-i","/tmp/t.bin","-b:a","96k",out],check=True); rep.append("%s %s %s OK"%(name,m,mode))
         except Exception as e: rep.append("%s %s %s ОШИБКА %s"%(name,m,mode,str(e)[:150]))
     print("\n".join(rep)); open(os.path.join(ROOT,"reels","samples","tts_report.txt"),"w").write("\n".join(rep)+"\n\n"+say_fix(text)+"\n")
+def to48(mime,raw):
+    open("/tmp/tts.bin","wb").write(raw)
+    src=["-f","s16le","-ar",(re.search(r"rate=(\d+)",mime) or [0,"24000"])[1],"-ac","1"] if ("pcm" in mime.lower() or "l16" in mime.lower()) else []
+    subprocess.run(["ffmpeg","-y","-loglevel","error"]+src+["-i","/tmp/tts.bin","-ac","1","-ar","48000","-f","s16le","/tmp/tts.raw"],check=True)
+    return np.fromfile("/tmp/tts.raw",dtype="<i2").astype(np.float32)/32768
+def cut_intro(v,sr=48000):
+    """вариант Б (решение владельца 01.12.2026): голос читает указание вслух — отрезаем всё до первой длинной паузы (≥0,7 с) между 2 и 11 с"""
+    win=int(0.05*sr); n=len(v)//win
+    if n<10: return None
+    rms=np.array([np.sqrt(np.mean(v[i*win:(i+1)*win]**2)) for i in range(n)]); quiet=rms<max(0.01,rms.max()*0.03)
+    run=0
+    for i in range(n):
+        run=run+1 if quiet[i] else 0
+        t=(i+1)*win/sr
+        if run*win/sr>=0.7 and 2.0<=t-run*win/sr<=11.0:
+            j=i+1
+            while j<n and quiet[j]: j+=1
+            st=max(0,j*win-int(0.12*sr)); return v[st:]
+    return None
+def tts(text):
+    text=say_fix(text)
+    if MOCK:
+        sr=24000; t=np.arange(int(sr*14))/sr; return (np.sin(2*np.pi*220*t)*0.3*(np.sin(2*np.pi*3*t)>0)).astype(np.float32),sr
+    err=[]
+    for m in TTS_MODELS:
+        for mode in ("inline","plain"):
+            try:
+                mime,raw=tts_variant(text,m,mode); v=to48(mime,raw); print("TTS",m,mode,mime,"%.1f с"%(len(v)/48000))
+                if mode=="inline":
+                    c=cut_intro(v)
+                    if c is None: print("TTS: не нашёл паузу после указания — читаю без указания"); continue
+                    print("TTS: указание отрезано, осталось %.1f с"%(len(c)/48000)); v=c
+                return v,48000
+            except Exception as e: err.append("%s/%s: %s"%(m,mode,str(e)[:200]))
+    raise RuntimeError("Озвучка не удалась — "+" || ".join(err))
 def music(sec,sr=48000):
     # своя спокойная фоновая музыка: мягкие аккорды C–Am–F–G
     t=np.arange(int(sec*sr))/sr; out=np.zeros_like(t)
