@@ -8,7 +8,7 @@ PEOPLE=("woman","man","person","people","girl","boy","face","portrait","model","
 OBJ_FALLBACK=["laptop desk","snow window","cup tea window","houseplant window","water drops"]
 FALLBACK=["woman working laptop office","winter window home","man computer screen night","woman drinking tea window","city wind street","air conditioner office"]
 BANNED=("child","kid","baby","girl","boy","hospital","surgery","injection","syringe","blood","doctor","nurse","pill","medicine",
-        "fire","flame","fireplace","burn","headache","stress","pain","sad","cry","tired","depress","sick","ill","migraine","covid","mask","quarantine","pandemic","massage","spa","therapy","treatment","eyeball","macro","iris","pupil","gaming","neon","dark","airplane","airport","flight","night","beach","ocean","tropical","palm","island","resort","bokeh","blur","blurred","defocus","unfocused","out of focus","apple","macbook","iphone","ipad","samsung","logo","brand","nike","coca")
+        "fire","flame","fireplace","burn","headache","stress","pain","sad","cry","tired","depress","sick","ill","migraine","covid","mask","quarantine","pandemic","massage","spa","therapy","treatment","eyeball","macro","iris","pupil","gaming","neon","dark","dubai","burj","skyscraper","airplane","airport","flight","night","beach","ocean","tropical","palm","island","resort","bokeh","blur","blurred","defocus","unfocused","out of focus","apple","macbook","iphone","ipad","samsung","logo","brand","nike","coca")
 def search(q,key,used,nopeople=False):
     url="https://pixabay.com/api/videos/?"+urllib.parse.urlencode({"key":key,"q":q[:90],"safesearch":"true","per_page":30,"video_type":"film","lang":"en"})
     req=urllib.request.Request(url,headers={"User-Agent":"Mozilla/5.0 (X11; Linux x86_64) AsepticaReels/1.0","Accept":"application/json"})
@@ -53,7 +53,7 @@ def fetch(q,key,used,rnd,idx,nopeople=False):
             with urllib.request.urlopen(req,timeout=120) as r, open(fn,"wb") as f: f.write(r.read())
             print("Видео:",qq,"→",pick[0],pick[2]); return (pick[0],fn,qq)
     print("Pixabay: нет видео для",q); return None
-def get_clips(queries,key,used,seed=0,theme="",force_a=None):
+def get_clips(queries,key,used,seed=0,theme="",force_a=None,force_b=None):
     """2 видео: 1) один человек в жизненной ситуации (начало и середина), 2) спокойный кадр БЕЗ людей (конец) — решение владельца 24.11.2026"""
     rnd=random.Random(seed); q=list(queries)+["",""]
     a=None; b=None
@@ -66,6 +66,7 @@ def get_clips(queries,key,used,seed=0,theme="",force_a=None):
         p=rnd.choice(fresh); print("Своё видео по теме:",p["file"]); return (p["file"],os.path.join(ROOT,p["file"]),"тема")
     a=own(True); b=own(False)
     if force_a: a=(force_a,os.path.join(ROOT,force_a),"выбрано владельцем"); print("Своё видео (выбрано):",force_a)
+    if force_b: b=(force_b,os.path.join(ROOT,force_b),"выбрано владельцем"); print("Своё видео (выбрано):",force_b)
     for qq in ([] if a else [q[0]]+FALLBACK):
         if qq and (a:=fetch(qq,key,used,rnd,0)): break
     for qq in ([] if b else [q[1]]+OBJ_FALLBACK):
