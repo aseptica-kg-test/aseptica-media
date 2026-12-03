@@ -47,7 +47,7 @@ if not REQ.get("topic") and not REQ.get("ttstest"):   # по расписани�
         state["history"]=(state.get("history",[])+[{"slot":n,"file":dst,"title":info.get("title","")}])[-30:]
         json.dump(state,open(statef,"w"),ensure_ascii=False,indent=1)
         print("Из очереди:",item["file"]); sys.exit(0)
-    STYLE = "infographic" if isP else "mascot"
+    STYLE = "infographic" if isP else "stock"   # 03.12.2026: советы — реалистичные видео (мультик повторялся)
     k = state.get("p",0) if isP else state.get("t",0)
 if REQ.get("topic","").startswith("product:"):
     isP=True; k=[x["key"] for x in pack["products"]].index(REQ["topic"].split(":")[1])
@@ -213,10 +213,12 @@ def render_stock(o,voice,dur,sr):
     vstart=0.6; vlen=len(voice)/48000; tot=sum(len(x) for x in sents) or 1; tt=vstart; S=[]
     for x in sents: dd=vlen*len(x)/tot; S.append((tt,tt+dd,x)); tt+=dd
     logo=Image.open(os.path.join(ROOT,"brand","aseptica_logo_white.png")); lw=380; logo=logo.resize((lw,int(logo.height*lw/logo.width)),Image.LANCZOS)
-    pk=PRODKEY; box=Image.open(os.path.join(ROOT,"packshots","%s_box.png"%{"forte":"vitolin_forte"}.get(pk,pk))).convert("RGBA"); box=box.crop(box.getbbox())
-    bh=640; bw=int(box.width*bh/box.height)
-    if bw>620: bw=620; bh=int(box.height*bw/box.width)
-    box=box.resize((bw,bh),Image.LANCZOS)
+    pk=PRODKEY; box=None
+    if isP: box=Image.open(os.path.join(ROOT,"packshots","%s_box.png"%{"forte":"vitolin_forte"}.get(pk,pk))).convert("RGBA"); box=box.crop(box.getbbox())
+    if box is not None:
+        bh=640; bw=int(box.width*bh/box.height)
+        if bw>620: bw=620; bh=int(box.height*bw/box.width)
+        box=box.resize((bw,bh),Image.LANCZOS)
     body=dur-5.0; ends=[body/4,body/2,body,dur]   # видео с человеком = видео без людей, упаковка 5 с
     used=set(state.get("stock_used",[]))
     if MOCK:
@@ -224,11 +226,11 @@ def render_stock(o,voice,dur,sr):
         for i,c in enumerate(["red","green"]):
             fn="/tmp/reel/clip%d.mp4"%i; subprocess.run(["ffmpeg","-y","-loglevel","error","-f","lavfi","-i","testsrc2=size=1280x720:rate=25:duration=5","-vf","hue=h=%d"%(i*120),fn],check=True); clips.append((i,fn,c))
     else:
-        clips=stock.get_clips(o.get("scenes",[]),os.environ["PIXABAY_API_KEY"],used,seed=len(used),theme=title)
+        clips=stock.get_clips(o.get("scenes",[]),os.environ["PIXABAY_API_KEY"],used,seed=len(used),theme=title+" "+o["voice"])
     state["stock_used"]=(list(used)+[c[0] for c in clips])[-300:]
     o["stock"]=[{"id":c[0],"query":c[2]} for c in clips]
     ctx={"color":color,"lines":(o["lines"]+["","",""])[:3],"sentences":S,"dur":dur,"box":box,"name":PRODNAME,"logo":logo,
-         "footer":footer,"scene_ends":ends}
+         "footer":(footer if isP else ""),"scene_ends":ends,"tip":(None if isP else tipobj["title"])}
     fpath="/tmp/reel/f%05d.jpg"; stock.render(ctx,clips,fpath,FPS); finish(o,fpath,dur)
 def wrap(d,txt,f,mw):
     L=[];cur=""

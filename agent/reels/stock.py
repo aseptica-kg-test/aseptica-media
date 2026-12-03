@@ -113,7 +113,19 @@ def overlay(im,ctx,t,line,lt):
             x=(W-d.textlength(ln,font=f))/2
             d.text((x+3,y+4),ln,font=f,fill=(0,0,0,int(120*a))); d.text((x,y),ln,font=f,fill=(255,255,255,int(255*a))); y+=104
     subs(im,ctx,t); styles.footer(im,ctx); return im
+def tip_final(ctx,t,lt):
+    """финал ролика-совета: без упаковки — логотип, название совета, подпись бренда"""
+    c=(0,115,187); im=grad(tint(c,0.15),shade(c,0.35)).convert("RGBA"); d=ImageDraw.Draw(im,"RGBA")
+    k=back(lt/0.8); L=ctx["logo"]; big=L.resize((int(L.width*1.6),int(L.height*1.6)),Image.LANCZOS)
+    paste_a(im,big,(int((W-big.width)/2),int(560+(1-k)*120))); d=ImageDraw.Draw(im,"RGBA")
+    a=ease((lt-0.4)/0.5); f=F("Black",80); y=900
+    for ln in wrap(d,"Совет: "+ctx["tip"],f,W-160):
+        d.text(((W-d.textlength(ln,font=f))/2,y),ln,font=f,fill=(255,255,255,int(255*a))); y+=96
+    f2=F("Bold",50); s2="Aseptica — забота о глазах"; d.text(((W-d.textlength(s2,font=f2))/2,y+40),s2,font=f2,fill=(255,255,255,int(230*a)))
+    if any(st<=t<e for st,e,_ in ctx["sentences"]): subs(im,ctx,t)
+    return im
 def final_frame(ctx,t,lt):
+    if ctx.get("tip"): return tip_final(ctx,t,lt)
     c=ctx["color"]; im=grad(tint(c,0.15),shade(c,0.35)).convert("RGBA"); d=ImageDraw.Draw(im,"RGBA")
     lw=ctx["logo"].width; paste_a(im,ctx["logo"],((W-lw)//2,70)); d=ImageDraw.Draw(im,"RGBA")
     k=back(lt/0.8); ang=math.sin(lt*2.0)*3; b=ctx["box"].rotate(ang,resample=Image.BICUBIC,expand=True)

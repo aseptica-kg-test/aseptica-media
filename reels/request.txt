@@ -1,1 +1,1 @@
-style=infographic topic=product:keraton prod=1 run=1796115859
+style=stock topic=tip:2 prod=1 run=1796285720
