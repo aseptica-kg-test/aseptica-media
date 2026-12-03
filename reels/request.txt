@@ -1,1 +1,1 @@
-style=stock topic=tip:2 prod=1 reuse=reels/samples/tip_blink_20261203.json run=1796287200
+style=stock topic=tip:2 prod=1 reuse=reels/samples/tip_blink_20261203.json lib1=reels/stock_lib/laptop_two_women.mp4 q2=window_view_nature run=1796287316
