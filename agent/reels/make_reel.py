@@ -242,6 +242,7 @@ def wrap(d,txt,f,mw):
     if cur:L.append(cur)
     return L
 def ease(x): x=max(0,min(1,x)); return 1-(1-x)**3
+VOICE_NOW=[None]
 def main():
     if REQ.get("preview"):   # сетка кандидатов с Pixabay: preview=city_street|cup_tea
         import stock; os.makedirs("/tmp/reel",exist_ok=True)
@@ -251,7 +252,11 @@ def main():
     if REQ.get("reuse"):   # тот же текст, что в одобренном ролике (reuse=reels/samples/xxx.json)
         R=json.load(open(os.path.join(ROOT,REQ["reuse"]),encoding="utf-8")); o={"voice":R["voice_text"],"lines":R["lines"],"caption":R.get("caption_raw",R.get("caption","")),"scenes":[]}
     else: o=write_text()
-    voice,vsr=tts(o["voice"])
+    vf=REQ.get("reuse") and json.load(open(os.path.join(ROOT,REQ["reuse"]),encoding="utf-8")).get("voice_file")
+    if vf and os.path.exists(os.path.join(ROOT,vf)):   # тот же голос — без новой озвучки (экономим лимит Google)
+        subprocess.run(["ffmpeg","-y","-loglevel","error","-i",os.path.join(ROOT,vf),"-ac","1","-ar","48000","-f","s16le","/tmp/vreuse.raw"],check=True)
+        voice=np.fromfile("/tmp/vreuse.raw",dtype="<i2").astype(np.float32)/32768; vsr=48000; print("Голос взят из",vf)
+    else: voice,vsr=tts(o["voice"])
     # аудио 48 кГц
     if vsr!=48000: voice=np.interp(np.arange(int(len(voice)*48000/vsr))*vsr/48000,np.arange(len(voice)),voice)
     vdur=len(voice)/48000; dur=max(12.0,min(55.0,vdur+3.0)); sr=48000
@@ -266,6 +271,7 @@ def main():
     mix=np.clip(mix,-1,1)
     os.makedirs("/tmp/reel",exist_ok=True)
     with wave.open("/tmp/reel/a.wav","wb") as w: w.setnchannels(1); w.setsampwidth(2); w.setframerate(sr); w.writeframes((mix*32767).astype("<i2").tobytes())
+    VOICE_NOW[0]=voice.copy()
     if STYLE=="stock": return render_stock(o,voice,dur,sr)
     if STYLE in ("infographic","mascot"):
         return render_new(o,voice,dur,sr)
@@ -312,7 +318,12 @@ def finish(o,fpath,dur):
         if f.startswith("f"): os.remove("/tmp/reel/"+f)
     ik=img_rel; tags=(pack.get("hashtags_ru","")+" "+pack.get("hashtags_extra",{}).get("/".join(ik.split("/")[-2:]),"")).strip()
     caption=o["caption"].strip()+"\n\n"+footer+"\n\n"+tags
-    info={"created":stamp,"title":title,"video_url":RAW+rel,"caption":caption,"caption_raw":o["caption"],"voice_text":o["voice"],"lines":o["lines"],
+    vrel=None
+    if VOICE_NOW[0] is not None:   # сохраняем голос, чтобы при переделке видео не тратить озвучку
+        vrel="reels/voices/%s.ogg"%stamp; os.makedirs(os.path.join(ROOT,"reels","voices"),exist_ok=True)
+        (np.clip(VOICE_NOW[0],-1,1)*32767).astype(np.int16).tofile("/tmp/vsave.raw")
+        subprocess.run(["ffmpeg","-y","-loglevel","error","-f","s16le","-ar","48000","-ac","1","-i","/tmp/vsave.raw","-c:a","libopus","-b:a","48k",os.path.join(ROOT,vrel)],check=True)
+    info={"voice_file":vrel,"created":stamp,"title":title,"video_url":RAW+rel,"caption":caption,"caption_raw":o["caption"],"voice_text":o["voice"],"lines":o["lines"],
           "warning":o.get("warning",""),"used":False,"slot":n}
     if SAMPLE:
         json.dump(info,open(os.path.join(ROOT,"reels","samples","%s_latest.json"%STYLE),"w",encoding="utf-8"),ensure_ascii=False,indent=1)
