@@ -1,1 +1,1 @@
-style=stock topic=tip:2 prod=1 run=1796285720
+style=stock topic=tip:2 prod=1 reuse=reels/samples/tip_blink_20261203.json run=1796287200
