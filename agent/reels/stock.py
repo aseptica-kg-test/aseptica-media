@@ -66,7 +66,9 @@ def get_clips(queries,key,used,seed=0,theme="",force_a=None,force_b=None):
         p=rnd.choice(fresh); print("Своё видео по теме:",p["file"]); return (p["file"],os.path.join(ROOT,p["file"]),"тема")
     a=own(True); b=own(False)
     if force_a: a=(force_a,os.path.join(ROOT,force_a),"выбрано владельцем"); print("Своё видео (выбрано):",force_a)
-    if force_b: b=(force_b,os.path.join(ROOT,force_b),"выбрано владельцем"); print("Своё видео (выбрано):",force_b)
+    if force_b:
+        if force_b.startswith("px:"): b=by_id(force_b[3:],key,1)
+        else: b=(force_b,os.path.join(ROOT,force_b),"выбрано владельцем"); print("Своё видео (выбрано):",force_b)
     for qq in ([] if a else [q[0]]+FALLBACK):
         if qq and (a:=fetch(qq,key,used,rnd,0)): break
     for qq in ([] if b else [q[1]]+OBJ_FALLBACK):
@@ -166,3 +168,39 @@ def render(ctx,clips,fpath,fps):
             if j==n-1: prev=fr
             fr.convert("RGB").save(fpath%fi,quality=88); fi+=1
         if gen: gen.close()
+
+def api(params,key):
+    url="https://pixabay.com/api/videos/?"+urllib.parse.urlencode(dict(params,key=key))
+    req=urllib.request.Request(url,headers={"User-Agent":"Mozilla/5.0 (X11; Linux x86_64) AsepticaReels/1.0"})
+    with urllib.request.urlopen(req,timeout=60) as r: return json.load(r).get("hits",[])
+def by_id(vid,key,idx):
+    h=api({"id":vid},key)[0]; v=h["videos"].get("large") or {}
+    if not v.get("url") or v.get("width",0)<1280: v=h["videos"]["medium"]
+    fn="/tmp/reel/clip%d.mp4"%idx; req=urllib.request.Request(v["url"],headers={"User-Agent":"Mozilla/5.0"})
+    with urllib.request.urlopen(req,timeout=120) as r, open(fn,"wb") as f: f.write(r.read())
+    print("Видео по номеру:",vid,h.get("tags","")); return (int(vid),fn,"px:%s"%vid)
+def preview(queries,key,out_jpg):
+    """сетка кадров-кандидатов с номерами — чтобы выбрать видео глазами"""
+    from PIL import ImageFont
+    cells=[]
+    for q in queries:
+        try: hits=api({"q":q,"safesearch":"true","per_page":20,"video_type":"film"},key)
+        except Exception as e: print("preview",q,e); continue
+        for h in hits:
+            tags=h.get("tags","").lower()
+            if any(b in tags for b in BANNED) or any(p in tags for p in PEOPLE): continue
+            th=(h["videos"].get("medium") or {}).get("thumbnail") or (h["videos"].get("small") or {}).get("thumbnail")
+            if not th: continue
+            try:
+                req=urllib.request.Request(th,headers={"User-Agent":"Mozilla/5.0"})
+                with urllib.request.urlopen(req,timeout=30) as r: open("/tmp/th.jpg","wb").write(r.read())
+                cells.append((h["id"],q,Image.open("/tmp/th.jpg").convert("RGB")))
+            except Exception: pass
+            if sum(1 for c in cells if c[1]==q)>=8: break
+    if not cells: print("preview: ничего не найдено"); return
+    cw,ch=320,180; cols=4; rows=(len(cells)+cols-1)//cols
+    im=Image.new("RGB",(cols*cw,rows*(ch+30)),"white"); d=ImageDraw.Draw(im)
+    for i,(vid,q,t) in enumerate(cells):
+        x=(i%cols)*cw; y=(i//cols)*(ch+30); t=t.resize((cw-6,ch)); im.paste(t,(x+3,y))
+        d.text((x+6,y+ch+4),"%d  %s"%(vid,q),fill="black",font=F("Bold",18))
+    im.save(out_jpg,quality=85); print("preview:",len(cells),"кадров")
