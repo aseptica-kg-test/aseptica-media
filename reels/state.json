@@ -1,7 +1,7 @@
 {
- "counter": 5,
+ "counter": 6,
  "p": 4,
- "t": 2,
+ "t": 3,
  "history": [
   {
    "slot": 0,
@@ -37,7 +37,16 @@
    "slot": 4,
    "file": "reels/reel_20261203-0147.mp4",
    "title": "Reels: совет — Моргайте чаще"
+  },
+  {
+   "slot": 5,
+   "file": "reels/reel_20261203-0821.mp4",
+   "title": "Reels: совет — Моргайте чаще"
   }
  ],
- "day": "2026-12-03"
+ "day": "2026-12-03",
+ "stock_used": [
+  "reels/stock_lib/laptop_two_women.mp4",
+  6395
+ ]
 }
