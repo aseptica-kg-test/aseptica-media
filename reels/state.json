@@ -1,7 +1,7 @@
 {
- "counter": 5,
+ "counter": 6,
  "p": 4,
- "t": 2,
+ "t": 3,
  "history": [
   {
    "slot": 0,
@@ -77,19 +77,25 @@
    "slot": 6,
    "file": "reels/reel_20261204-0822.mp4",
    "title": "Reels: совет — Моргайте чаще"
+  },
+  {
+   "slot": 5,
+   "file": "reels/reel_20261204-0824.mp4",
+   "title": "Reels: совет — Моргайте чаще"
   }
  ],
  "day": "2026-12-03",
  "stock_used": [
-  "reels/stock_lib/laptop_two_women.mp4",
-  255761,
   "reels/stock_lib/laptop_sofa_woman.mp4",
-  7954,
-  296958,
+  "reels/stock_lib/laptop_two_women.mp4",
+  38057,
   "reels/stock_lib/snow_window.mp4",
+  255761,
+  7954,
+  31806,
   67098,
   6395,
-  31806,
+  296958,
   "reels/stock_lib/laptop_two_women.mp4",
   38057
  ]
