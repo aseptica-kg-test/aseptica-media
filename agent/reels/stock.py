@@ -77,8 +77,16 @@ def get_clips(queries,key,used,seed=0,theme="",force_a=None,force_b=None):
     return [a,b]
 def frames(fn,nfr,fps,slow=1.0):
     """кадры клипа 1080x1920 (обрезка по центру + медленное приближение), цикл если клип короче"""
-    vf="setpts=%.3f*PTS,scale=%d:%d:force_original_aspect_ratio=increase,crop=%d:%d,fps=%d"%(slow,int(W*1.12),int(H*1.12),int(W*1.12),int(H*1.12),fps)
-    p=subprocess.Popen(["ffmpeg","-loglevel","error","-stream_loop","-1","-i",fn,"-an","-vf",vf,"-frames:v",str(nfr),"-f","rawvideo","-pix_fmt","rgb24","-"],stdout=subprocess.PIPE)
+    bw0,bh0=int(W*1.12),int(H*1.12)
+    try: sw,sh=map(int,subprocess.run(["ffprobe","-v","error","-select_streams","v:0","-show_entries","stream=width,height","-of","csv=p=0",fn],capture_output=True,text=True).stdout.strip().split(",")[:2])
+    except Exception: sw,sh=1,1
+    if sw>sh*1.2:   # горизонтальное видео: целиком по ширине на размытом фоне (не режем кадр)
+        vf=("setpts=%.3f*PTS,split[a][b];[a]scale=%d:%d:force_original_aspect_ratio=increase,crop=%d:%d,boxblur=25[bg];"
+            "[b]scale=%d:-2[fg];[bg][fg]overlay=0:(H-h)/2,fps=%d")%(slow,bw0,bh0,bw0,bh0,int(bw0*1.25),fps)
+        vf=vf.replace("[fg];[bg][fg]","[fg0];[fg0]crop=%d:ih[fg];[bg][fg]"%bw0)
+    else:
+        vf="setpts=%.3f*PTS,scale=%d:%d:force_original_aspect_ratio=increase,crop=%d:%d,fps=%d"%(slow,bw0,bh0,bw0,bh0,fps)
+    p=subprocess.Popen(["ffmpeg","-loglevel","error","-stream_loop","-1","-i",fn,"-an","-filter_complex" if sw>sh*1.2 else "-vf",vf,"-frames:v",str(nfr),"-f","rawvideo","-pix_fmt","rgb24","-"],stdout=subprocess.PIPE)
     bw,bh=int(W*1.12),int(H*1.12); sz=bw*bh*3
     for i in range(nfr):
         buf=p.stdout.read(sz)
