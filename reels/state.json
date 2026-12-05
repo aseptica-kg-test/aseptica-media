@@ -1,6 +1,6 @@
 {
- "counter": 5,
- "p": 4,
+ "counter": 6,
+ "p": 5,
  "t": 2,
  "history": [
   {
@@ -87,9 +87,14 @@
    "slot": 5,
    "file": "reels/reel_20261204-0826.mp4",
    "title": "Reels: совет — Моргайте чаще"
+  },
+  {
+   "slot": 5,
+   "file": "reels/reel_20261205-0052.mp4",
+   "title": "Reels: Дакроцин — знакомство: что входит в состав"
   }
  ],
- "day": "2026-12-03",
+ "day": "2026-12-05",
  "stock_used": [
   38057,
   "reels/stock_lib/laptop_two_women.mp4",
