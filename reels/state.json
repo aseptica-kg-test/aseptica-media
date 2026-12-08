@@ -1,6 +1,6 @@
 {
- "counter": 6,
- "p": 5,
+ "counter": 7,
+ "p": 6,
  "t": 2,
  "history": [
   {
@@ -92,9 +92,14 @@
    "slot": 5,
    "file": "reels/reel_20261205-0052.mp4",
    "title": "Reels: Дакроцин — знакомство: что входит в состав"
+  },
+  {
+   "slot": 6,
+   "file": "reels/reel_20261208-0138.mp4",
+   "title": "Reels: Омевит — знакомство: витамины и микроэлементы для глаз"
   }
  ],
- "day": "2026-12-05",
+ "day": "2026-12-08",
  "stock_used": [
   38057,
   "reels/stock_lib/laptop_two_women.mp4",
