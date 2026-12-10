@@ -1,7 +1,7 @@
 {
- "counter": 7,
+ "counter": 8,
  "p": 6,
- "t": 2,
+ "t": 3,
  "history": [
   {
    "slot": 0,
@@ -97,21 +97,26 @@
    "slot": 6,
    "file": "reels/reel_20261208-0138.mp4",
    "title": "Reels: Омевит — знакомство: витамины и микроэлементы для глаз"
+  },
+  {
+   "slot": 7,
+   "file": "reels/reel_20261210-0103.mp4",
+   "title": "Reels: совет — Моргайте, дышите, отдыхайте"
   }
  ],
- "day": "2026-12-08",
+ "day": "2026-12-10",
  "stock_used": [
   38057,
-  "reels/stock_lib/laptop_two_women.mp4",
+  "reels/stock_lib/snow_window.mp4",
   255761,
   7954,
   "reels/stock_lib/laptop_sofa_woman.mp4",
   296958,
+  31806,
   67098,
   6395,
-  "reels/stock_lib/snow_window.mp4",
-  31806,
   "reels/stock_lib/laptop_two_women.mp4",
-  38057
+  "reels/stock_lib/office_team.mp4",
+  26134
  ]
 }
