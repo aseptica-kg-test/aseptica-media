@@ -1,1 +1,1 @@
-fetch=38057:laptop_coffee|3595:mug_window|27230:cup_book|76263:plant_window|34971:tea_kitchen|12317:street_autumn|34330:city_rain|15629:clock_book|184736:coffee_top run=1797223219
+style=stock topic=tip:3 reuse=reels/samples/tip_3b_20261210.json lib1=reels/stock_lib/laptop_sofa_woman.mp4 lib2=reels/stock_lib/px_mug_window.mp4 run=1797223388
