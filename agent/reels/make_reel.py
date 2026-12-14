@@ -29,7 +29,7 @@ state=json.load(open(statef)) if os.path.exists(statef) else {"counter":0,"histo
 n=state["counter"]; isP=(n%2==0); k=n//2
 if REQ.get("ttstest"):   # только аудио-образцы озвучки
     import atexit
-if not REQ.get("topic") and not REQ.get("ttstest") and not REQ.get("preview"):   # по расписанию: вт и сб — инфографика о препарате, чт — мультик-совет (решение владельца 23.11.2026)
+if not REQ.get("topic") and not REQ.get("ttstest") and not REQ.get("preview") and not REQ.get("fetch"):   # по расписанию: вт и сб — инфографика о препарате, чт — мультик-совет (решение владельца 23.11.2026)
     now6=datetime.datetime.now(datetime.timezone.utc)+datetime.timedelta(hours=6); wd=now6.weekday()   # день сборки (Бишкек)
     if state.get("day")==now6.strftime("%Y-%m-%d"):   # утром несколько попыток: ролик на сегодня уже есть
         print("Ролик на сегодня уже собран — пропуск"); sys.exit(0)
@@ -244,6 +244,9 @@ def wrap(d,txt,f,mw):
 def ease(x): x=max(0,min(1,x)); return 1-(1-x)**3
 VOICE_NOW=[None]
 def main():
+    if REQ.get("fetch"):   # fetch=38057:laptop_coffee|3595:mug_window
+        import stock; os.makedirs("/tmp/reel",exist_ok=True)
+        stock.fetch_to_lib([tuple(x.split(":",1)) for x in REQ["fetch"].split("|")],os.environ["PIXABAY_API_KEY"]); sys.exit(0)
     if REQ.get("preview"):   # сетка кандидатов с Pixabay: preview=city_street|cup_tea
         import stock; os.makedirs("/tmp/reel",exist_ok=True)
         stock.preview([q.replace("_"," ") for q in REQ["preview"].split("|")],os.environ["PIXABAY_API_KEY"],os.path.join(ROOT,"reels","samples","preview.jpg")); sys.exit(0)

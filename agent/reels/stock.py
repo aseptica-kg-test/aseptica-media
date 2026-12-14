@@ -60,7 +60,7 @@ def get_clips(queries,key,used,seed=0,theme="",force_a=None,force_b=None):
     lf=os.path.join(ROOT,"reels","stock_lib","lib.json")
     def own(people):   # свои видео по теме ролика (решение владельца 24.11.2026) — всегда в приоритете
         if not (theme and os.path.exists(lf)): return None
-        L=[x for x in json.load(open(lf,encoding="utf-8")) if x.get("people",True)==people and any(k in theme.lower() for k in x.get("themes",[]))]
+        L=[x for x in json.load(open(lf,encoding="utf-8")) if x.get("people",True)==people and any(k=="*" or k in theme.lower() for k in x.get("themes",[]))]
         fresh=[x for x in L if x["file"] not in used] or L
         if not fresh: return None
         p=rnd.choice(fresh); print("Своё видео по теме:",p["file"]); return (p["file"],os.path.join(ROOT,p["file"]),"тема")
@@ -71,6 +71,10 @@ def get_clips(queries,key,used,seed=0,theme="",force_a=None,force_b=None):
         else: b=(force_b,os.path.join(ROOT,force_b),"выбрано владельцем"); print("Своё видео (выбрано):",force_b)
     for qq in ([] if a else [q[0]]+FALLBACK):
         if qq and (a:=fetch(qq,key,used,rnd,0)): break
+    if not b and not force_b:   # кадр без людей — только из проверенной библиотеки (решение владельца 14.12.2026)
+        LL=[x for x in json.load(open(lf,encoding="utf-8")) if not x.get("people",True)] if os.path.exists(lf) else []
+        fresh=[x for x in LL if x["file"] not in used] or LL
+        if fresh: p=rnd.choice(fresh); b=(p["file"],os.path.join(ROOT,p["file"]),"библиотека"); print("Своё видео без людей:",p["file"])
     for qq in ([] if b else [q[1]]+OBJ_FALLBACK):
         if qq and (b:=fetch(qq,key,used|{a[0] if a else 0},rnd,1,nopeople=True)): break
     if not a or not b: raise RuntimeError("Pixabay: не удалось подобрать видео")
@@ -212,3 +216,16 @@ def preview(queries,key,out_jpg):
         x=(i%cols)*cw; y=(i//cols)*(ch+30); t=t.resize((cw-6,ch)); im.paste(t,(x+3,y))
         d.text((x+6,y+ch+4),"%d  %s"%(vid,q),fill="black",font=F("Bold",18))
     im.save(out_jpg,quality=85); print("preview:",len(cells),"кадров")
+
+def fetch_to_lib(items,key):
+    """items: [(id,name)] — скачать видео Pixabay по номеру в библиотеку (вертикально, 12 с) + кадр для проверки"""
+    lf=os.path.join(ROOT,"reels","stock_lib","lib.json"); L=json.load(open(lf,encoding="utf-8"))
+    for vid,name in items:
+        try:
+            c=by_id(vid,key,9); rel="reels/stock_lib/px_%s.mp4"%name
+            subprocess.run(["ffmpeg","-y","-loglevel","error","-i",c[1],"-an","-t","12","-vf","scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920,fps=25","-c:v","libx264","-preset","veryfast","-crf","25",os.path.join(ROOT,rel)],check=True)
+            subprocess.run(["ffmpeg","-y","-loglevel","error","-ss","4","-i",os.path.join(ROOT,rel),"-frames:v","1","-vf","scale=270:-1",os.path.join(ROOT,"reels","samples","px_%s.jpg"%name)],check=True)
+            L=[x for x in L if x["file"]!=rel]+[{"file":rel,"tags":name.replace("_"," "),"themes":["*"],"people":False,"source":"Pixabay %s, выбрано 14.12.2026"%vid}]
+            print("В библиотеку:",rel)
+        except Exception as e: print("fetch",vid,e)
+    json.dump(L,open(lf,"w",encoding="utf-8"),ensure_ascii=False,indent=1)
