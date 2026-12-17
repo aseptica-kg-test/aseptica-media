@@ -1,7 +1,7 @@
 {
- "counter": 10,
+ "counter": 11,
  "p": 8,
- "t": 3,
+ "t": 4,
  "history": [
   {
    "slot": 0,
@@ -112,21 +112,28 @@
    "slot": 9,
    "file": "reels/reel_20261215-0905.mp4",
    "title": "Reels: Витолин — знакомство с продуктом"
+  },
+  {
+   "slot": 10,
+   "file": "reels/reel_20261217-0231.mp4",
+   "title": "Reels: совет — Экран — на расстоянии руки"
   }
  ],
- "day": "2026-12-15",
+ "day": "2026-12-17",
  "stock_used": [
-  38057,
+  "reels/stock_lib/office_team.mp4",
   "reels/stock_lib/snow_window.mp4",
+  38057,
+  "reels/stock_lib/laptop_sofa_woman.mp4",
   255761,
   7954,
-  "reels/stock_lib/laptop_sofa_woman.mp4",
-  296958,
+  "reels/stock_lib/laptop_two_women.mp4",
+  26134,
   31806,
   67098,
   6395,
+  296958,
   "reels/stock_lib/laptop_two_women.mp4",
-  "reels/stock_lib/office_team.mp4",
-  26134
+  "reels/stock_lib/px_cup_book.mp4"
  ]
 }
