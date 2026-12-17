@@ -1,1 +1,1 @@
-style=stock topic=tip:3 reuse=reels/samples/tip_3b_20261210.json lib1=reels/stock_lib/laptop_sofa_woman.mp4 lib2=reels/stock_lib/px_mug_window.mp4 run=1797223388
+style=stock topic=tip:4 prod=1 reuse=reels/samples/tip_screen_20261217.json lib1=reels/stock_lib/laptop_two_women.mp4 lib2=reels/stock_lib/px_laptop_coffee.mp4 run=1797480275
