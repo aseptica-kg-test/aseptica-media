@@ -1,6 +1,6 @@
 {
- "counter": 11,
- "p": 8,
+ "counter": 12,
+ "p": 9,
  "t": 4,
  "history": [
   {
@@ -122,9 +122,14 @@
    "slot": 11,
    "file": "reels/reel_20261217-0405.mp4",
    "title": "Reels: совет — Экран — на расстоянии руки"
+  },
+  {
+   "slot": 11,
+   "file": "reels/reel_20261219-0125.mp4",
+   "title": "Reels: Витолин ФОРТЕ — состав простыми словами и отличие от Витолина"
   }
  ],
- "day": "2026-12-17",
+ "day": "2026-12-19",
  "stock_used": [
   "reels/stock_lib/office_team.mp4",
   38057,
