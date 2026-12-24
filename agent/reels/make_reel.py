@@ -246,7 +246,7 @@ VOICE_NOW=[None]
 def main():
     if REQ.get("fetch"):   # fetch=38057:laptop_coffee|3595:mug_window
         import stock; os.makedirs("/tmp/reel",exist_ok=True)
-        stock.fetch_to_lib([tuple(x.split(":",1)) for x in REQ["fetch"].split("|")],os.environ["PIXABAY_API_KEY"]); sys.exit(0)
+        stock.fetch_to_lib([tuple(x.split(":",1)) for x in REQ["fetch"].split("|")],os.environ["PIXABAY_API_KEY"],wide=bool(REQ.get("wide"))); sys.exit(0)
     if REQ.get("preview"):   # сетка кандидатов с Pixabay: preview=city_street|cup_tea
         import stock; os.makedirs("/tmp/reel",exist_ok=True)
         stock.preview([q.replace("_"," ") for q in REQ["preview"].split("|")],os.environ["PIXABAY_API_KEY"],os.path.join(ROOT,"reels","samples","preview.jpg")); sys.exit(0)

@@ -217,13 +217,15 @@ def preview(queries,key,out_jpg):
         d.text((x+6,y+ch+4),"%d  %s"%(vid,q),fill="black",font=F("Bold",18))
     im.save(out_jpg,quality=85); print("preview:",len(cells),"кадров")
 
-def fetch_to_lib(items,key):
+def fetch_to_lib(items,key,wide=False):
     """items: [(id,name)] — скачать видео Pixabay по номеру в библиотеку (вертикально, 12 с) + кадр для проверки"""
     lf=os.path.join(ROOT,"reels","stock_lib","lib.json"); L=json.load(open(lf,encoding="utf-8"))
     for vid,name in items:
         try:
             c=by_id(vid,key,9); rel="reels/stock_lib/px_%s.mp4"%name
-            subprocess.run(["ffmpeg","-y","-loglevel","error","-i",c[1],"-an","-t","12","-vf","scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920,fps=25","-c:v","libx264","-preset","veryfast","-crf","25",os.path.join(ROOT,rel)],check=True)
+            fc=("[0:v]split[a][b];[a]scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920,boxblur=30[bg];"
+                "[b]scale=1080:-2[fg];[bg][fg]overlay=0:(H-h)/2,fps=25") if wide else "scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920,fps=25"
+            subprocess.run(["ffmpeg","-y","-loglevel","error","-i",c[1],"-an","-t","12","-filter_complex" if wide else "-vf",fc,"-c:v","libx264","-preset","veryfast","-crf","25",os.path.join(ROOT,rel)],check=True)
             subprocess.run(["ffmpeg","-y","-loglevel","error","-ss","4","-i",os.path.join(ROOT,rel),"-frames:v","1","-vf","scale=270:-1",os.path.join(ROOT,"reels","samples","px_%s.jpg"%name)],check=True)
             L=[x for x in L if x["file"]!=rel]+[{"file":rel,"tags":name.replace("_"," "),"themes":["*"],"people":False,"source":"Pixabay %s, выбрано 14.12.2026"%vid}]
             print("В библиотеку:",rel)
