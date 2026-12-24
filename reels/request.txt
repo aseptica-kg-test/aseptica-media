@@ -1,1 +1,1 @@
-fetch=133318:tea_keyboard wide=1 run=1798085704
+style=stock topic=tip:5 prod=1 reuse=reels/samples/tip_height_20261224.json lib1=reels/stock_lib/laptop_sofa_woman.mp4 lib2=reels/stock_lib/px_tea_keyboard.mp4 run=1798085788

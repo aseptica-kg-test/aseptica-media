@@ -60,7 +60,9 @@ def get_clips(queries,key,used,seed=0,theme="",force_a=None,force_b=None):
     lf=os.path.join(ROOT,"reels","stock_lib","lib.json")
     def own(people):   # свои видео по теме ролика (решение владельца 24.11.2026) — всегда в приоритете
         if not (theme and os.path.exists(lf)): return None
-        L=[x for x in json.load(open(lf,encoding="utf-8")) if x.get("people",True)==people and any(k=="*" or k in theme.lower() for k in x.get("themes",[]))]
+        ALL=[x for x in json.load(open(lf,encoding="utf-8")) if x.get("people",True)==people]
+        L=[x for x in ALL if any(k!="*" and k in theme.lower() for k in x.get("themes",[]))]   # сначала видео по теме ролика
+        if not L: L=[x for x in ALL if "*" in x.get("themes",[])]
         fresh=[x for x in L if x["file"] not in used] or L
         if not fresh: return None
         p=rnd.choice(fresh); print("Своё видео по теме:",p["file"]); return (p["file"],os.path.join(ROOT,p["file"]),"тема")
