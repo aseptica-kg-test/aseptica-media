@@ -1,7 +1,7 @@
 {
- "counter": 14,
+ "counter": 15,
  "p": 10,
- "t": 5,
+ "t": 6,
  "history": [
   {
    "slot": 0,
@@ -137,25 +137,31 @@
    "slot": 13,
    "file": "reels/reel_20261224-0244.mp4",
    "title": "Reels: совет — Верх экрана — чуть ниже глаз"
+  },
+  {
+   "slot": 14,
+   "file": "reels/reel_20261224-0417.mp4",
+   "title": "Reels: совет — Верх экрана — чуть ниже глаз"
   }
  ],
  "day": "2026-12-24",
  "stock_used": [
-  "reels/stock_lib/px_cup_book.mp4",
-  "reels/stock_lib/laptop_sofa_woman.mp4",
   "reels/stock_lib/px_laptop_coffee.mp4",
   38057,
-  255761,
-  7954,
+  "reels/stock_lib/px_coffee_top.mp4",
+  "reels/stock_lib/office_team.mp4",
   "reels/stock_lib/snow_window.mp4",
+  255761,
+  "reels/stock_lib/laptop_sofa_woman.mp4",
+  7954,
+  "reels/stock_lib/laptop_two_women.mp4",
+  "reels/stock_lib/px_cup_book.mp4",
   26134,
-  296958,
   31806,
   67098,
   6395,
-  "reels/stock_lib/office_team.mp4",
-  "reels/stock_lib/laptop_two_women.mp4",
+  296958,
   "reels/stock_lib/laptop_sofa_woman.mp4",
-  "reels/stock_lib/px_coffee_top.mp4"
+  "reels/stock_lib/px_tea_keyboard.mp4"
  ]
 }
