@@ -1,6 +1,6 @@
 {
- "counter": 14,
- "p": 10,
+ "counter": 15,
+ "p": 11,
  "t": 5,
  "history": [
   {
@@ -142,9 +142,14 @@
    "slot": 14,
    "file": "reels/reel_20261224-0417.mp4",
    "title": "Reels: совет — Верх экрана — чуть ниже глаз"
+  },
+  {
+   "slot": 14,
+   "file": "reels/reel_20261226-0225.mp4",
+   "title": "Reels: Офтальрон-П — можно капать прямо на линзу"
   }
  ],
- "day": "2026-12-24",
+ "day": "2026-12-26",
  "stock_used": [
   "reels/stock_lib/px_laptop_coffee.mp4",
   38057,
